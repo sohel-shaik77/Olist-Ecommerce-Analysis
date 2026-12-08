@@ -1,0 +1,316 @@
+OLIST E-COMMERCE DATA ANALYSIS
+17 SQL QUESTIONS, QUERIES AND EXPLANATIONS
+Database: sonu
+Tables: olist_orders_cleaned, olist_customers_cleaned
+
+
+============================================================
+Q1. How many total orders are there?
+============================================================
+
+USE sonu;
+
+SELECT COUNT(*) AS total_orders
+FROM olist_orders_cleaned;
+
+Explanation:
+- USE sonu; selects the project database.
+- COUNT(*) counts all rows in the orders table.
+- AS total_orders gives the result column a clear name.
+
+
+============================================================
+Q2. How many total customer records are there?
+============================================================
+
+USE sonu;
+
+SELECT COUNT(*) AS total_customers
+FROM olist_customers_cleaned;
+
+Explanation:
+- COUNT(*) counts all customer records in the table.
+- The result is named total_customers.
+- This counts customer records, not distinct people.
+
+
+============================================================
+Q3. How many orders are delivered?
+============================================================
+
+USE sonu;
+
+SELECT COUNT(*) AS delivered_orders
+FROM olist_orders_cleaned
+WHERE order_status = 'delivered';
+
+Explanation:
+- WHERE filters the rows.
+- Only rows whose order_status is 'delivered' are selected.
+- COUNT(*) counts those delivered orders.
+
+
+============================================================
+Q4. How many orders are canceled?
+============================================================
+
+USE sonu;
+
+SELECT COUNT(*) AS canceled_orders
+FROM olist_orders_cleaned
+WHERE order_status = 'canceled';
+
+Explanation:
+- WHERE selects only canceled orders.
+- COUNT(*) counts the selected rows.
+- The result is displayed as canceled_orders.
+
+
+============================================================
+Q5. How many orders are there for each status?
+============================================================
+
+USE sonu;
+
+SELECT order_status, COUNT(*) AS total
+FROM olist_orders_cleaned
+GROUP BY order_status;
+
+Explanation:
+- GROUP BY creates one group for each order status.
+- COUNT(*) counts the orders in each group.
+- The output shows the number of orders for every status.
+
+
+============================================================
+Q6. How many orders were placed each year?
+============================================================
+
+USE sonu;
+
+SELECT YEAR(order_purchase_timestamp) AS order_year,
+       COUNT(*) AS total_orders
+FROM olist_orders_cleaned
+GROUP BY YEAR(order_purchase_timestamp)
+ORDER BY order_year;
+
+Explanation:
+- YEAR() extracts the year from the purchase timestamp.
+- GROUP BY combines orders from the same year.
+- COUNT(*) counts orders in each year.
+- ORDER BY sorts the years in ascending order.
+
+
+============================================================
+Q7. How many orders were placed each month?
+============================================================
+
+USE sonu;
+
+SELECT DATE_FORMAT(order_purchase_timestamp, '%Y-%m') AS order_month,
+       COUNT(*) AS total_orders
+FROM olist_orders_cleaned
+GROUP BY order_month
+ORDER BY order_month;
+
+Explanation:
+- DATE_FORMAT() converts the timestamp into a year-month label, such as 2017-01.
+- GROUP BY combines orders from the same month.
+- COUNT(*) counts the orders in each month.
+- ORDER BY sorts the months chronologically.
+
+
+============================================================
+Q8. Which are the top 10 customer states?
+============================================================
+
+USE sonu;
+
+SELECT customer_state, COUNT(*) AS total_customers
+FROM olist_customers_cleaned
+GROUP BY customer_state
+ORDER BY total_customers DESC
+LIMIT 10;
+
+Explanation:
+- GROUP BY creates a group for each state.
+- COUNT(*) counts customer records in each state.
+- ORDER BY ... DESC puts the largest counts first.
+- LIMIT 10 displays only the top 10 states.
+
+
+============================================================
+Q9. Which are the top 10 customer cities?
+============================================================
+
+USE sonu;
+
+SELECT customer_city, COUNT(*) AS total_customers
+FROM olist_customers_cleaned
+GROUP BY customer_city
+ORDER BY total_customers DESC
+LIMIT 10;
+
+Explanation:
+- GROUP BY groups customer records by city.
+- COUNT(*) counts the records in each city.
+- DESC sorts from highest count to lowest.
+- LIMIT 10 returns the first 10 cities.
+
+
+============================================================
+Q10. How many different customer cities are there?
+============================================================
+
+USE sonu;
+
+SELECT COUNT(DISTINCT customer_city) AS unique_cities
+FROM olist_customers_cleaned;
+
+Explanation:
+- DISTINCT removes repeated city names before counting.
+- COUNT() counts the remaining different city names.
+- The result is the number of unique cities.
+
+
+============================================================
+Q11. How many unique customers are there?
+============================================================
+
+USE sonu;
+
+SELECT COUNT(DISTINCT customer_unique_id) AS unique_customers
+FROM olist_customers_cleaned;
+
+Explanation:
+- customer_unique_id identifies a customer's identity across records.
+- DISTINCT keeps each customer identity only once.
+- COUNT() returns the number of unique customer identities.
+
+
+============================================================
+Q12. Which customer IDs have the most orders?
+============================================================
+
+USE sonu;
+
+SELECT customer_id, COUNT(*) AS total_orders
+FROM olist_orders_cleaned
+GROUP BY customer_id
+ORDER BY total_orders DESC
+LIMIT 10;
+
+Explanation:
+- GROUP BY combines orders belonging to the same customer_id.
+- COUNT(*) counts orders for each customer ID.
+- DESC sorts customers from most orders to fewest.
+- LIMIT 10 displays the first 10 results.
+
+
+============================================================
+Q13. Which customer states have the most orders?
+============================================================
+
+USE sonu;
+
+SELECT c.customer_state, COUNT(o.order_id) AS total_orders
+FROM olist_customers_cleaned c
+JOIN olist_orders_cleaned o
+ON c.customer_id = o.customer_id
+GROUP BY c.customer_state
+ORDER BY total_orders DESC;
+
+Explanation:
+- JOIN combines customer and order records using customer_id.
+- c and o are short aliases for the customers and orders tables.
+- GROUP BY groups the matched orders by customer state.
+- COUNT(o.order_id) counts orders in each state.
+- DESC sorts states from most orders to fewest.
+
+
+============================================================
+Q14. What is the average delivery time in days?
+============================================================
+
+USE sonu;
+
+SELECT ROUND(AVG(
+    DATEDIFF(order_delivered_customer_date,
+             order_purchase_timestamp)
+), 2) AS avg_delivery_days
+FROM olist_orders_cleaned
+WHERE order_delivered_customer_date IS NOT NULL;
+
+Explanation:
+- DATEDIFF() calculates the number of days between purchase and delivery.
+- IS NOT NULL excludes orders that do not have a delivery date.
+- AVG() calculates the average delivery time.
+- ROUND(..., 2) displays the result to two decimal places.
+
+
+============================================================
+Q15. How many orders were delivered late?
+============================================================
+
+USE sonu;
+
+SELECT COUNT(*) AS late_orders
+FROM olist_orders_cleaned
+WHERE order_delivered_customer_date >
+      order_estimated_delivery_date;
+
+Explanation:
+- The WHERE condition compares actual delivery with estimated delivery.
+- The greater-than sign means actual delivery was after the estimated date.
+- COUNT(*) counts the orders that match this condition.
+
+
+============================================================
+Q16. What is the average difference between actual and estimated delivery?
+============================================================
+
+USE sonu;
+
+SELECT ROUND(AVG(
+    DATEDIFF(order_delivered_customer_date,
+             order_estimated_delivery_date)
+), 2) AS avg_delivery_difference_days
+FROM olist_orders_cleaned
+WHERE order_delivered_customer_date IS NOT NULL
+AND order_estimated_delivery_date IS NOT NULL;
+
+Explanation:
+- DATEDIFF() calculates actual delivery date minus estimated delivery date.
+- A positive result means delivery was later than estimated.
+- A negative result means delivery was earlier than estimated.
+- AVG() calculates the average difference.
+- IS NOT NULL excludes records missing either date.
+- ROUND(..., 2) rounds the result to two decimal places.
+
+
+============================================================
+Q17. How many orders have missing delivery dates?
+============================================================
+
+USE sonu;
+
+SELECT COUNT(*) AS missing_delivery_dates
+FROM olist_orders_cleaned
+WHERE order_delivered_customer_date IS NULL;
+
+Explanation:
+- IS NULL finds rows where the delivery date is missing.
+- COUNT(*) counts those rows.
+- The result shows how many orders do not have a recorded customer delivery date.
+
+
+============================================================
+END OF SQL ANALYSIS
+============================================================
+
+NOTE:
+- These queries use only the two imported tables:
+  olist_orders_cleaned and olist_customers_cleaned.
+- Customer records and unique customer identities are different measures.
+- Revenue, payments, products, sellers, and review analysis require their
+  corresponding datasets and tables to be imported first.
