@@ -54,16 +54,14 @@ Customer sales analysis/
 ├── 04_SQL_QUERIES/
 ├── 05_PowerBI_Dashboard/
 └── README.md
+```
+
 ## Dataset
 
-The project uses the Olist Brazilian E-Commerce Public Dataset, which contains information about customers, orders, products, sellers, payments, and reviews.
+The project uses the **Olist Brazilian E-Commerce Public Dataset**, which contains information about customers, orders, products, sellers, payments, and reviews.
 
 ## Conclusion
 
-This project demonstrates practical data analytics skills, including data preprocessing, SQL querying, exploratory analysis, and interactive business intelligence reporting.
-
-**Technologies:** Python | MySQL | Power BI
-
- business intelligence reporting.
+This project demonstrates practical data analytics skills, including data preprocessing, SQL querying, exploratory data analysis, and interactive business intelligence reporting.
 
 **Technologies:** Python | MySQL | Power BI
